@@ -10,7 +10,7 @@ import {
 import { AspectRatingStatisticsInIndex } from 'reducers/companyIndex';
 import {
   companyAspectRatingStatisticsBoxSelector,
-  companyWorkExperiencesAspectStatisticsBoxSelectorByName,
+  companyAspectStatisticsBoxSelectorByName,
 } from 'selectors/companyAndJobTitle';
 import { isFetched } from 'utils/fetchBox';
 
@@ -21,7 +21,7 @@ const useAllAspectRatingStatistics = (
   companyName: string,
 ): AspectRatingStatisticsInIndex[] => {
   const box = useSelector(
-    companyWorkExperiencesAspectStatisticsBoxSelectorByName(companyName),
+    companyAspectStatisticsBoxSelectorByName(companyName),
   );
   if (!isFetched(box) || !box.data) return [];
   return box.data.companyAspectRatingStatistics;

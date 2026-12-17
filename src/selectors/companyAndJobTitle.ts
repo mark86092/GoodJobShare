@@ -95,11 +95,10 @@ export const companyWorkExperiencesBoxSelectorByName = (
 ) => (state: RootState): FetchBox<CompanyWorkExperienceResult | null> =>
   state.companyIndex.workExperiencesByName[companyName] || getUnfetched();
 
-export const companyWorkExperiencesAspectStatisticsBoxSelectorByName = (
+export const companyAspectStatisticsBoxSelectorByName = (
   companyName: string,
 ) => (state: RootState): FetchBox<AspectStatisticsDataInIndex | null> =>
-  state.companyIndex.workExperiencesAspectStatisticsByName[companyName] ||
-  getUnfetched();
+  state.companyIndex.aspectStatisticsByName[companyName] || getUnfetched();
 
 // 每次回傳新物件，useSelector 要搭配 shallowEqual
 export const companyAspectRatingStatisticsBoxSelector = (
@@ -108,9 +107,7 @@ export const companyAspectRatingStatisticsBoxSelector = (
 ) => (
   state: RootState,
 ): FetchBox<AspectRatingStatisticsInIndex | undefined> => {
-  const box = companyWorkExperiencesAspectStatisticsBoxSelectorByName(
-    companyName,
-  )(state);
+  const box = companyAspectStatisticsBoxSelectorByName(companyName)(state);
   return {
     ...box,
     data: box.data
