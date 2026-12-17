@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSelector } from 'react-redux';
+import { shallowEqual, useSelector } from 'react-redux';
 
 import { generateShareWork } from 'common/ShareExpSection/shareLinkTo';
 import {
@@ -8,7 +8,10 @@ import {
   generateAspectURL,
 } from 'constants/companyJobTitle';
 import { AspectRatingStatisticsInIndex } from 'reducers/companyIndex';
-import { companyWorkExperiencesAspectStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
+import {
+  companyAspectRatingStatisticsBoxSelector,
+  companyWorkExperiencesAspectStatisticsBoxSelectorByName,
+} from 'selectors/companyAndJobTitle';
 import { isFetched } from 'utils/fetchBox';
 
 import { useCompanyName } from './PageContextProvider';
@@ -22,24 +25,6 @@ const useAllAspectRatingStatistics = (
   );
   if (!isFetched(box) || !box.data) return [];
   return box.data.companyAspectRatingStatistics;
-};
-
-const useIsAspectStatisticsFetched = (companyName: string): boolean => {
-  const box = useSelector(
-    companyWorkExperiencesAspectStatisticsBoxSelectorByName(companyName),
-  );
-  return isFetched(box);
-};
-
-const useAspectData = ({
-  companyName,
-  aspect,
-}: {
-  companyName: string;
-  aspect: Aspect;
-}): AspectRatingStatisticsInIndex | undefined => {
-  const stats = useAllAspectRatingStatistics(companyName);
-  return stats.find(item => item.aspect === aspect);
 };
 
 export const useAspectsData = (
@@ -66,9 +51,12 @@ const AspectScoreCard: React.FC<AspectScoreCardProps> = ({
   const companyName = useCompanyName();
   const path = generateAspectURL({ pageName: companyName, aspect });
 
-  const isFetched = useIsAspectStatisticsFetched(companyName);
-  const data = useAspectData({ companyName, aspect });
-  if (!isFetched) return null;
+  const box = useSelector(
+    companyAspectRatingStatisticsBoxSelector(companyName, aspect),
+    shallowEqual,
+  );
+  if (!isFetched(box)) return null;
+  const { data } = box;
   if (!data && !showEmptyState) return null;
 
   const { averageRating, ratingCount } = data || {

@@ -5,8 +5,10 @@ import { RatingStatistics } from 'apis/queryCompanyRatingStatistics';
 import { TopNJobTitles } from 'apis/queryCompanyTopNJobTitles';
 import { JobTitleInIndex } from 'apis/queryJobTitles';
 import { OvertimeStats } from 'apis/salaryWorkTime';
+import { Aspect } from 'constants/companyJobTitle';
 import { RootState } from 'reducers';
 import {
+  AspectRatingStatisticsInIndex,
   AspectStatisticsDataInIndex,
   CompanyAspectExperienceResult,
   CompanyInterviewExperienceResult,
@@ -98,6 +100,26 @@ export const companyWorkExperiencesAspectStatisticsBoxSelectorByName = (
 ) => (state: RootState): FetchBox<AspectStatisticsDataInIndex | null> =>
   state.companyIndex.workExperiencesAspectStatisticsByName[companyName] ||
   getUnfetched();
+
+// 每次回傳新物件，useSelector 要搭配 shallowEqual
+export const companyAspectRatingStatisticsBoxSelector = (
+  companyName: string,
+  aspect: Aspect,
+) => (
+  state: RootState,
+): FetchBox<AspectRatingStatisticsInIndex | undefined> => {
+  const box = companyWorkExperiencesAspectStatisticsBoxSelectorByName(
+    companyName,
+  )(state);
+  return {
+    ...box,
+    data: box.data
+      ? box.data.companyAspectRatingStatistics.find(
+          item => item.aspect === aspect,
+        )
+      : undefined,
+  };
+};
 
 export const companyWorkExperiencesAspectExperiencesBoxSelectorByName = (
   companyName: string,

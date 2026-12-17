@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSelector } from 'react-redux';
+import { shallowEqual, useSelector } from 'react-redux';
 
 import HelmetMeta from 'common/HelmetMeta';
 import {
@@ -9,7 +9,7 @@ import {
   TabType,
 } from 'constants/companyJobTitle';
 import { Policy } from 'constants/policy';
-import { companyWorkExperiencesAspectStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
+import { companyAspectRatingStatisticsBoxSelector } from 'selectors/companyAndJobTitle';
 import { isFetched } from 'utils/fetchBox';
 import { formatCanonicalPath } from 'utils/helmetHelper';
 
@@ -29,15 +29,13 @@ const GenderFriendlyHelmet: React.FC<GenderFriendlyHelmetProps> = ({
 }) => {
   const title = `${companyName} 性別友善度`;
 
-  const aspectStatisticsBox = useSelector(
-    companyWorkExperiencesAspectStatisticsBoxSelectorByName(companyName),
+  const genderAspectBox = useSelector(
+    companyAspectRatingStatisticsBoxSelector(companyName, Aspect.GENDER),
+    shallowEqual,
   );
-  const genderAspect =
-    isFetched(aspectStatisticsBox) && aspectStatisticsBox.data
-      ? aspectStatisticsBox.data.companyAspectRatingStatistics.find(
-          item => item.aspect === Aspect.GENDER,
-        )
-      : undefined;
+  const genderAspect = isFetched(genderAspectBox)
+    ? genderAspectBox.data
+    : undefined;
 
   const summaryItems = [
     formatPolicySummaryItem(
