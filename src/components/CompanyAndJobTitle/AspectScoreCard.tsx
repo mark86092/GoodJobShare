@@ -7,7 +7,7 @@ import {
   aspectTranslation,
   generateAspectURL,
 } from 'constants/companyJobTitle';
-import { AspectRatingStatisticsInIndex } from 'reducers/companyIndex';
+import { AspectRatingStatistics } from 'reducers/companyIndex';
 import {
   companyAspectRatingStatisticsBoxSelector,
   companyAspectStatisticsBoxSelectorByName,
@@ -19,7 +19,7 @@ import ScoreCard from './ScoreCard';
 
 const useAllAspectRatingStatistics = (
   companyName: string,
-): AspectRatingStatisticsInIndex[] => {
+): AspectRatingStatistics[] => {
   const box = useSelector(
     companyAspectStatisticsBoxSelectorByName(companyName),
   );
@@ -30,7 +30,7 @@ const useAllAspectRatingStatistics = (
 export const useAspectsData = (
   companyName: string,
   aspects: Aspect[],
-): AspectRatingStatisticsInIndex[] => {
+): AspectRatingStatistics[] => {
   const stats = useAllAspectRatingStatistics(companyName);
   return stats.filter(
     stat => aspects.includes(stat.aspect) && stat.ratingCount > 0,
