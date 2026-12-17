@@ -11,7 +11,7 @@ import { paramsSelector } from 'common/routing/selectors';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import GenderFriendly from 'components/CompanyAndJobTitle/GenderFriendly';
 import useFemaleManagerStatisticsItem from 'components/CompanyAndJobTitle/GenderFriendly/useFemaleManagerStatisticsItem';
-import PageBoxRenderer from 'components/CompanyAndJobTitle/PageBoxRenderer';
+import PageBoxesRenderer from 'components/CompanyAndJobTitle/PageBoxesRenderer';
 import { toGenderFriendlyData } from 'components/CompanyAndJobTitle/policyReviewStatistics';
 import { PageType, TabType } from 'constants/companyJobTitle';
 import {
@@ -19,7 +19,6 @@ import {
   companyWorkExperiencesAspectStatisticsBoxSelectorByName,
 } from 'selectors/companyAndJobTitle';
 import { ServerSideRender } from 'types/serverSideRender';
-import { waitForSettled } from 'utils/fetchBox';
 
 import useCompanyNameParam, {
   companyNameSelector,
@@ -56,12 +55,6 @@ const CompanyGenderFriendlyProvider: React.FC &
   const esgSalaryDataBox = useSelector(
     companyEsgSalaryDataBoxSelectorByName(companyName),
   );
-  // GenderFriendly 判斷「無資料」也看性別友善度評分與女性主管比例，
-  // 等它們有結果再渲染，載入中才不會被當成無資料
-  const pageBox = waitForSettled(statisticsBox, [
-    aspectStatisticsBox,
-    esgSalaryDataBox,
-  ]);
 
   return (
     <CompanyAndJobTitleWrapper
@@ -69,12 +62,14 @@ const CompanyGenderFriendlyProvider: React.FC &
       pageName={companyName}
       tabType={TabType.GENDER_FRIENDLY}
     >
-      <PageBoxRenderer
+      <PageBoxesRenderer
         pageType={PageType.COMPANY}
         pageName={companyName}
         tabType={TabType.GENDER_FRIENDLY}
-        box={pageBox}
-        render={({ policyReviewStatistics }): React.ReactNode => (
+        // GenderFriendly 判斷「無資料」也看性別友善度評分與女性主管比例，
+        // 一起等，載入中才不會被當成無資料
+        boxes={[statisticsBox, aspectStatisticsBox, esgSalaryDataBox]}
+        render={([{ policyReviewStatistics }]): React.ReactNode => (
           <GenderFriendly
             data={toGenderFriendlyData(policyReviewStatistics)}
             femaleManagerStatisticsItem={femaleManagerStatisticsItem}
