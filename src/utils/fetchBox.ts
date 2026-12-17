@@ -60,3 +60,14 @@ export const toFetching = <T>(
 
   return { status: FetchStatus.FETCHING, data };
 };
+
+export const isSettled = <T>(box: FetchBox<T>): boolean =>
+  isFetched(box) || isError(box);
+
+// box 抓到後，再等 others 都有結果（成功或失敗）才放行，期間視為 FETCHING。
+// others 失敗不會擋住 box，由讀它們的地方當成沒資料。
+export const waitForSettled = <T>(
+  box: FetchBox<T>,
+  others: FetchBox<unknown>[],
+): FetchBox<T> =>
+  isFetched(box) && !others.every(isSettled) ? toFetching<T>() : box;

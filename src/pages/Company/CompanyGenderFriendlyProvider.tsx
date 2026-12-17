@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
 import {
   queryCompanyEsgSalaryData,
@@ -14,7 +14,12 @@ import useFemaleManagerStatisticsItem from 'components/CompanyAndJobTitle/Gender
 import PageBoxRenderer from 'components/CompanyAndJobTitle/PageBoxRenderer';
 import { toGenderFriendlyData } from 'components/CompanyAndJobTitle/policyReviewStatistics';
 import { PageType, TabType } from 'constants/companyJobTitle';
+import {
+  companyEsgSalaryDataBoxSelectorByName,
+  companyWorkExperiencesAspectStatisticsBoxSelectorByName,
+} from 'selectors/companyAndJobTitle';
 import { ServerSideRender } from 'types/serverSideRender';
+import { waitForSettled } from 'utils/fetchBox';
 
 import useCompanyNameParam, {
   companyNameSelector,
@@ -45,6 +50,18 @@ const CompanyGenderFriendlyProvider: React.FC &
   );
 
   const statisticsBox = useCompanyPolicyReviewStatisticsBox(companyName);
+  const aspectStatisticsBox = useSelector(
+    companyWorkExperiencesAspectStatisticsBoxSelectorByName(companyName),
+  );
+  const esgSalaryDataBox = useSelector(
+    companyEsgSalaryDataBoxSelectorByName(companyName),
+  );
+  // GenderFriendly 判斷「無資料」也看性別友善度評分與女性主管比例，
+  // 等它們有結果再渲染，載入中才不會被當成無資料
+  const pageBox = waitForSettled(statisticsBox, [
+    aspectStatisticsBox,
+    esgSalaryDataBox,
+  ]);
 
   return (
     <CompanyAndJobTitleWrapper
@@ -56,7 +73,7 @@ const CompanyGenderFriendlyProvider: React.FC &
         pageType={PageType.COMPANY}
         pageName={companyName}
         tabType={TabType.GENDER_FRIENDLY}
-        box={statisticsBox}
+        box={pageBox}
         render={({ policyReviewStatistics }): React.ReactNode => (
           <GenderFriendly
             data={toGenderFriendlyData(policyReviewStatistics)}
