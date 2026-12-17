@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 
 import {
   queryCompanyEsgSalaryData,
@@ -13,11 +13,9 @@ import GenderFriendly from 'components/CompanyAndJobTitle/GenderFriendly';
 import useFemaleManagerStatisticsItem from 'components/CompanyAndJobTitle/GenderFriendly/useFemaleManagerStatisticsItem';
 import PageBoxesRenderer from 'components/CompanyAndJobTitle/PageBoxesRenderer';
 import { toGenderFriendlyData } from 'components/CompanyAndJobTitle/policyReviewStatistics';
+import useCompanyAspectStatisticsBox from 'components/CompanyAndJobTitle/useCompanyAspectStatisticsBox';
+import useCompanyEsgSalaryDataBox from 'components/CompanyAndJobTitle/useCompanyEsgSalaryDataBox';
 import { PageType, TabType } from 'constants/companyJobTitle';
-import {
-  companyEsgSalaryDataBoxSelectorByName,
-  companyWorkExperiencesAspectStatisticsBoxSelectorByName,
-} from 'selectors/companyAndJobTitle';
 import { ServerSideRender } from 'types/serverSideRender';
 
 import useCompanyNameParam, {
@@ -33,14 +31,6 @@ const CompanyGenderFriendlyProvider: React.FC &
   const companyName = useCompanyNameParam();
 
   useEffect(() => {
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName }));
-  }, [dispatch, companyName]);
-
-  useEffect(() => {
-    dispatch(queryCompanyEsgSalaryData({ companyName }));
-  }, [dispatch, companyName]);
-
-  useEffect(() => {
     dispatch(queryRatingStatistics(companyName));
   }, [dispatch, companyName]);
 
@@ -49,12 +39,8 @@ const CompanyGenderFriendlyProvider: React.FC &
   );
 
   const statisticsBox = useCompanyPolicyReviewStatisticsBox(companyName);
-  const aspectStatisticsBox = useSelector(
-    companyWorkExperiencesAspectStatisticsBoxSelectorByName(companyName),
-  );
-  const esgSalaryDataBox = useSelector(
-    companyEsgSalaryDataBoxSelectorByName(companyName),
-  );
+  const aspectStatisticsBox = useCompanyAspectStatisticsBox(companyName);
+  const esgSalaryDataBox = useCompanyEsgSalaryDataBox(companyName);
 
   return (
     <CompanyAndJobTitleWrapper
