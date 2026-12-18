@@ -55,15 +55,16 @@ export const useAspectsBox = (
   return getFetched(scoredAspects(box.data, aspects));
 };
 
-// 只讀不抓，給 Helmet 用：爬蟲看到的內容取決於 SSR 的 fetchData
 export const useAspectRatingStatisticsBox = (
   companyName: string,
   aspect: Aspect,
-): FetchBox<AspectRatingStatistics | undefined> =>
-  useSelector(
+): FetchBox<AspectRatingStatistics | undefined> => {
+  useQueryCompanyAspectStatistics(companyName);
+  return useSelector(
     companyAspectRatingStatisticsBoxSelector(companyName, aspect),
     shallowEqual,
   );
+};
 
 // 面向評分只存在於公司，因此本元件只在公司頁有意義：
 // companyName 取自 PageContext，掛到職稱頁時 useCompanyName 會當場擋下
@@ -79,7 +80,6 @@ const AspectScoreCard: React.FC<AspectScoreCardProps> = ({
   const companyName = useCompanyName();
   const path = generateAspectURL({ pageName: companyName, aspect });
 
-  useQueryCompanyAspectStatistics(companyName);
   const box = useAspectRatingStatisticsBox(companyName, aspect);
   if (!isFetched(box)) return null;
   const { data } = box;
