@@ -1,54 +1,68 @@
-import React from 'react';
-import { useSelector } from 'react-redux';
+import React, { useEffect } from 'react';
+import { shallowEqual, useDispatch, useSelector } from 'react-redux';
 
+import { queryCompanyAspectStatistics } from 'actions/company';
 import { generateShareWork } from 'common/ShareExpSection/shareLinkTo';
 import {
   Aspect,
   aspectTranslation,
   generateAspectURL,
 } from 'constants/companyJobTitle';
-import { AspectRatingStatisticsInIndex } from 'reducers/companyIndex';
-import { companyWorkExperiencesAspectStatisticsBoxSelectorByName } from 'selectors/companyAndJobTitle';
-import { isFetched } from 'utils/fetchBox';
+import {
+  AspectRatingStatistics,
+  AspectStatisticsData,
+} from 'reducers/companyIndex';
+import {
+  companyAspectRatingStatisticsBoxSelector,
+  companyAspectStatisticsBoxSelectorByName,
+} from 'selectors/companyAndJobTitle';
+import FetchBox, { getFetched, isFetched } from 'utils/fetchBox';
 
 import { useCompanyName } from './PageContextProvider';
 import ScoreCard from './ScoreCard';
 
-const useAllAspectRatingStatistics = (
+const useQueryCompanyAspectStatistics = (companyName: string): void => {
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(queryCompanyAspectStatistics({ companyName }));
+  }, [dispatch, companyName]);
+};
+
+export const useCompanyAspectStatisticsBox = (
   companyName: string,
-): AspectRatingStatisticsInIndex[] => {
-  const box = useSelector(
-    companyWorkExperiencesAspectStatisticsBoxSelectorByName(companyName),
+): FetchBox<AspectStatisticsData | null> => {
+  useQueryCompanyAspectStatistics(companyName);
+  return useSelector(companyAspectStatisticsBoxSelectorByName(companyName));
+};
+
+// 指定面向中有分數的那些
+export const scoredAspects = (
+  data: AspectStatisticsData | null,
+  aspects: Aspect[],
+): AspectRatingStatistics[] =>
+  (data ? data.companyAspectRatingStatistics : []).filter(
+    stat => aspects.includes(stat.aspect) && stat.ratingCount > 0,
   );
-  if (!isFetched(box) || !box.data) return [];
-  return box.data.companyAspectRatingStatistics;
-};
 
-const useIsAspectStatisticsFetched = (companyName: string): boolean => {
-  const box = useSelector(
-    companyWorkExperiencesAspectStatisticsBoxSelectorByName(companyName),
-  );
-  return isFetched(box);
-};
-
-const useAspectData = ({
-  companyName,
-  aspect,
-}: {
-  companyName: string;
-  aspect: Aspect;
-}): AspectRatingStatisticsInIndex | undefined => {
-  const stats = useAllAspectRatingStatistics(companyName);
-  return stats.find(item => item.aspect === aspect);
-};
-
-export const useAspectsData = (
+// 還沒有結果時保留 box 狀態，呼叫端才分得出載入中與沒資料
+export const useAspectsBox = (
   companyName: string,
   aspects: Aspect[],
-): AspectRatingStatisticsInIndex[] => {
-  const stats = useAllAspectRatingStatistics(companyName);
-  return stats.filter(
-    stat => aspects.includes(stat.aspect) && stat.ratingCount > 0,
+): FetchBox<AspectRatingStatistics[]> => {
+  const box = useCompanyAspectStatisticsBox(companyName);
+  if (!isFetched(box)) return { status: box.status, error: box.error };
+  return getFetched(scoredAspects(box.data, aspects));
+};
+
+export const useAspectRatingStatisticsBox = (
+  companyName: string,
+  aspect: Aspect,
+): FetchBox<AspectRatingStatistics | undefined> => {
+  useQueryCompanyAspectStatistics(companyName);
+  return useSelector(
+    companyAspectRatingStatisticsBoxSelector(companyName, aspect),
+    shallowEqual,
   );
 };
 
@@ -66,9 +80,9 @@ const AspectScoreCard: React.FC<AspectScoreCardProps> = ({
   const companyName = useCompanyName();
   const path = generateAspectURL({ pageName: companyName, aspect });
 
-  const isFetched = useIsAspectStatisticsFetched(companyName);
-  const data = useAspectData({ companyName, aspect });
-  if (!isFetched) return null;
+  const box = useAspectRatingStatisticsBox(companyName, aspect);
+  if (!isFetched(box)) return null;
+  const { data } = box;
   if (!data && !showEmptyState) return null;
 
   const { averageRating, ratingCount } = data || {

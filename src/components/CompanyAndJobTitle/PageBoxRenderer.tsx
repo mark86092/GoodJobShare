@@ -1,69 +1,30 @@
 import React from 'react';
-import { useLocation } from 'react-router-dom';
 
-import NotFoundStatus from 'common/routing/NotFound';
-import Redirect from 'common/routing/Redirect';
-import BoxRenderer from 'common/StatusRenderer';
-import {
-  PageType,
-  replacePageNameInPath,
-  TabType,
-} from 'constants/companyJobTitle';
 import FetchBox from 'utils/fetchBox';
 
-import EmptyView from './EmptyView';
+import PageBoxesRenderer, {
+  PageBoxesRendererProps,
+  PageData,
+} from './PageBoxesRenderer';
 
-interface PageData {
-  name: string;
-}
-
-interface PageBoxRendererProps<T extends PageData> {
-  pageName: string;
-  pageType: PageType;
-  tabType: TabType;
+type PageBoxRendererProps<T extends PageData> = Omit<
+  PageBoxesRendererProps<T, []>,
+  'boxes' | 'render'
+> & {
   box: FetchBox<T | null>;
   render: (data: T) => React.ReactNode;
-}
+};
 
 const PageBoxRenderer = <T extends PageData>({
-  pageName,
-  pageType,
-  tabType,
   box,
   render,
-}: PageBoxRendererProps<T>): React.ReactNode => {
-  const { pathname } = useLocation();
-
-  /* 處理
-   * 1. 當 fetching                   --> 應顯示 Loading (目前由 BoxRenderer 處理)
-   * 2. 當 box.data === null          --> 應顯示 NotFoundStatus (後端無公司)
-   * 3. 當 box.data.name !== pageName --> 應 Redirect (done)
-   * 4. 當 box.data.dataCount === 0   --> 應顯示 NotFoundStatus (後端無資料)
-   * 5. 當 box.data.資料 === []       --> 應顯示 NotFoundStatus (通常是 pagination 超出範圍) (交給 render 處理)
-   */
-  return (
-    <BoxRenderer
-      box={box}
-      render={(data): React.ReactNode => {
-        if (!data) {
-          return (
-            <NotFoundStatus status={404}>
-              <EmptyView pageName={pageName} tabType={tabType} />
-            </NotFoundStatus>
-          );
-        }
-        if (data.name !== pageName) {
-          const path = replacePageNameInPath({
-            pathname,
-            pageType,
-            pageName: data.name,
-          });
-          return <Redirect to={path} />;
-        }
-        return render(data);
-      }}
-    />
-  );
-};
+  ...props
+}: PageBoxRendererProps<T>): React.ReactNode => (
+  <PageBoxesRenderer<T, []>
+    {...props}
+    boxes={[box]}
+    render={([data]): React.ReactNode => render(data)}
+  />
+);
 
 export default PageBoxRenderer;

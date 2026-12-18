@@ -2,20 +2,25 @@ import React, { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 
 import {
+  queryCompanyAspectStatistics,
   queryCompanyEsgSalaryData,
   queryCompanyPolicyReviewStatistics,
-  queryCompanyWorkExperiencesAspectStatistics,
   queryRatingStatistics,
 } from 'actions/company';
 import { paramsSelector } from 'common/routing/selectors';
+import {
+  scoredAspects,
+  useCompanyAspectStatisticsBox,
+} from 'components/CompanyAndJobTitle/AspectScoreCard';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import GenderFriendly from 'components/CompanyAndJobTitle/GenderFriendly';
 import useFemaleManagerStatisticsItem from 'components/CompanyAndJobTitle/GenderFriendly/useFemaleManagerStatisticsItem';
-import PageBoxRenderer from 'components/CompanyAndJobTitle/PageBoxRenderer';
+import PageBoxesRenderer from 'components/CompanyAndJobTitle/PageBoxesRenderer';
 import { toGenderFriendlyData } from 'components/CompanyAndJobTitle/policyReviewStatistics';
-import { PageType, TabType } from 'constants/companyJobTitle';
+import { Aspect, PageType, TabType } from 'constants/companyJobTitle';
 import { ServerSideRender } from 'types/serverSideRender';
 
+import useCompanyEsgSalaryDataBox from './useCompanyEsgSalaryDataBox';
 import useCompanyNameParam, {
   companyNameSelector,
 } from './useCompanyNameParam';
@@ -29,14 +34,6 @@ const CompanyGenderFriendlyProvider: React.FC &
   const companyName = useCompanyNameParam();
 
   useEffect(() => {
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName }));
-  }, [dispatch, companyName]);
-
-  useEffect(() => {
-    dispatch(queryCompanyEsgSalaryData({ companyName }));
-  }, [dispatch, companyName]);
-
-  useEffect(() => {
     dispatch(queryRatingStatistics(companyName));
   }, [dispatch, companyName]);
 
@@ -45,6 +42,8 @@ const CompanyGenderFriendlyProvider: React.FC &
   );
 
   const statisticsBox = useCompanyPolicyReviewStatisticsBox(companyName);
+  const aspectStatisticsBox = useCompanyAspectStatisticsBox(companyName);
+  const esgSalaryDataBox = useCompanyEsgSalaryDataBox(companyName);
 
   return (
     <CompanyAndJobTitleWrapper
@@ -52,15 +51,23 @@ const CompanyGenderFriendlyProvider: React.FC &
       pageName={companyName}
       tabType={TabType.GENDER_FRIENDLY}
     >
-      <PageBoxRenderer
+      <PageBoxesRenderer
         pageType={PageType.COMPANY}
         pageName={companyName}
         tabType={TabType.GENDER_FRIENDLY}
-        box={statisticsBox}
-        render={({ policyReviewStatistics }): React.ReactNode => (
+        // GenderFriendly 判斷「無資料」也看性別友善度評分與女性主管比例，
+        // 一起等，載入中才不會被當成無資料
+        boxes={[statisticsBox, aspectStatisticsBox, esgSalaryDataBox]}
+        render={([
+          { policyReviewStatistics },
+          aspectStatistics,
+        ]): React.ReactNode => (
           <GenderFriendly
             data={toGenderFriendlyData(policyReviewStatistics)}
             femaleManagerStatisticsItem={femaleManagerStatisticsItem}
+            hasAspectScores={
+              scoredAspects(aspectStatistics, [Aspect.GENDER]).length > 0
+            }
           />
         )}
       />
@@ -75,7 +82,7 @@ CompanyGenderFriendlyProvider.fetchData = async ({
   const params = paramsSelector<Params>(props);
   const companyName = companyNameSelector(params);
   return Promise.all([
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName })),
+    dispatch(queryCompanyAspectStatistics({ companyName })),
     dispatch(queryCompanyEsgSalaryData({ companyName })),
     dispatch(queryRatingStatistics(companyName)),
     dispatch(queryCompanyPolicyReviewStatistics(companyName)),
