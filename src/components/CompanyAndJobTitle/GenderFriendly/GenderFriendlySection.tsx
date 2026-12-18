@@ -1,0 +1,89 @@
+import React from 'react';
+
+import { ESGSalaryData } from 'apis/queryCompanyEsgSalaryData';
+import { Heading, Section } from 'common/base';
+import NotFoundStatus from 'common/routing/NotFound';
+import { Aspect } from 'constants/companyJobTitle';
+
+import AspectScoreCard from '../AspectScoreCard';
+import {
+  MENSTRUAL_LEAVE_AVAILABILITY_BULLET_BY_LABEL,
+  MENSTRUAL_LEAVE_COMPLIANCE_BULLET_BY_LABEL,
+} from '../constants';
+import EmptyView from '../EmptyView';
+import menstrualLeaveIcon from '../menstrualLeaveIcon.svg';
+import { useCompanyName, usePageContext } from '../PageContextProvider';
+import PolicySection from '../PolicySection';
+import { isLeaveSectionEmpty, LeaveSection } from '../policyTypes';
+import styles from './GenderFriendlySection.module.css';
+import { EsgItemBlock } from '../SalaryWorkTime/EsgBlock/EsgBlock';
+import { EsgIndicator } from '../SalaryWorkTime/EsgBlock/esgIndicator';
+
+export type GenderFriendlyData = {
+  menstrualLeave: LeaveSection;
+};
+
+export type FemaleManagerItem = ESGSalaryData['femaleManagerStatistics'][number];
+
+type Props = {
+  data: GenderFriendlyData;
+  femaleManagerStatisticsItem: FemaleManagerItem | null;
+  hasAspectScores: boolean;
+  menstrualLeaveLinkTo?: string;
+};
+
+const GenderFriendlySection: React.FC<Props> = ({
+  data,
+  femaleManagerStatisticsItem,
+  hasAspectScores,
+  menstrualLeaveLinkTo,
+}) => {
+  const { tabType } = usePageContext();
+  const companyName = useCompanyName();
+  const hasScoreRow = hasAspectScores || femaleManagerStatisticsItem !== null;
+
+  if (!hasScoreRow && isLeaveSectionEmpty(data.menstrualLeave)) {
+    return (
+      <NotFoundStatus>
+        <EmptyView pageName={companyName} tabType={tabType} />
+      </NotFoundStatus>
+    );
+  }
+
+  return (
+    <Section Tag="main" paddingBottom>
+      {hasScoreRow && (
+        <div className={styles.section}>
+          <Heading className={styles.sectionTitle} Tag="h2">
+            性別友善
+          </Heading>
+          <div className={styles.scoreRow}>
+            <AspectScoreCard aspect={Aspect.GENDER} showEmptyState />
+            {femaleManagerStatisticsItem && (
+              <EsgItemBlock
+                className={styles.femaleManagerCard}
+                title={EsgIndicator.FEMALE_MANAGER_PERCENTAGE}
+                year={femaleManagerStatisticsItem.year}
+                value={femaleManagerStatisticsItem.percentage * 100}
+                unit="%"
+              />
+            )}
+          </div>
+        </div>
+      )}
+      <PolicySection
+        className={styles.section}
+        title="生理假"
+        icon={menstrualLeaveIcon}
+        availabilityTitle="是否請得到生理假"
+        availabilityBulletByLabel={MENSTRUAL_LEAVE_AVAILABILITY_BULLET_BY_LABEL}
+        complianceTitle="生理假法規符合度"
+        complianceBulletByLabel={MENSTRUAL_LEAVE_COMPLIANCE_BULLET_BY_LABEL}
+        section={data.menstrualLeave}
+        linkTo={menstrualLeaveLinkTo}
+      />
+    </Section>
+  );
+};
+
+export default GenderFriendlySection;

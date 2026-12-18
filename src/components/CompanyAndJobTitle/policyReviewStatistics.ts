@@ -5,8 +5,8 @@ import {
 import { YesNoOrUnknownCount } from 'apis/salaryWorkTime';
 import { Policy, RemoteWorkPolicy } from 'constants/policy';
 
-import { FamilyChildcareData } from './FamilyChildcare/FamilyChildcare';
-import { GenderFriendlyData } from './GenderFriendly/GenderFriendly';
+import { FamilyChildcareData } from './FamilyChildcare/FamilyChildcareSection';
+import { GenderFriendlyData } from './GenderFriendly/GenderFriendlySection';
 import { LeaveSection, PolicyDistribution } from './policyTypes';
 
 type YesNoOrUnknownLabels = Record<keyof YesNoOrUnknownCount, string>;

@@ -13,7 +13,7 @@ import { formatCanonicalPath } from 'utils/helmetHelper';
 
 import { useAspectRatingStatisticsBox } from '../AspectScoreCard';
 import { formatPolicySummaryItem } from '../policyHelmetHelper';
-import { FemaleManagerItem, GenderFriendlyData } from './GenderFriendly';
+import { FemaleManagerItem, GenderFriendlyData } from './GenderFriendlySection';
 
 type GenderFriendlyHelmetProps = {
   companyName: string;
