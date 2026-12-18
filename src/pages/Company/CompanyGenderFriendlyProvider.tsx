@@ -8,7 +8,10 @@ import {
   queryRatingStatistics,
 } from 'actions/company';
 import { paramsSelector } from 'common/routing/selectors';
-import { scoredAspects } from 'components/CompanyAndJobTitle/AspectScoreCard';
+import {
+  scoredAspects,
+  useCompanyAspectStatisticsBox,
+} from 'components/CompanyAndJobTitle/AspectScoreCard';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import GenderFriendly from 'components/CompanyAndJobTitle/GenderFriendly';
 import useFemaleManagerStatisticsItem from 'components/CompanyAndJobTitle/GenderFriendly/useFemaleManagerStatisticsItem';
@@ -17,7 +20,6 @@ import { toGenderFriendlyData } from 'components/CompanyAndJobTitle/policyReview
 import { Aspect, PageType, TabType } from 'constants/companyJobTitle';
 import { ServerSideRender } from 'types/serverSideRender';
 
-import useCompanyAspectStatisticsBox from './useCompanyAspectStatisticsBox';
 import useCompanyEsgSalaryDataBox from './useCompanyEsgSalaryDataBox';
 import useCompanyNameParam, {
   companyNameSelector,

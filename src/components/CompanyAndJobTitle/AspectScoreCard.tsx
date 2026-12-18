@@ -1,6 +1,7 @@
-import React from 'react';
-import { shallowEqual, useSelector } from 'react-redux';
+import React, { useEffect } from 'react';
+import { shallowEqual, useDispatch, useSelector } from 'react-redux';
 
+import { queryCompanyAspectStatistics } from 'actions/company';
 import { generateShareWork } from 'common/ShareExpSection/shareLinkTo';
 import {
   Aspect,
@@ -19,6 +20,18 @@ import FetchBox, { getFetched, isFetched } from 'utils/fetchBox';
 
 import { useCompanyName } from './PageContextProvider';
 import ScoreCard from './ScoreCard';
+
+export const useCompanyAspectStatisticsBox = (
+  companyName: string,
+): FetchBox<AspectStatisticsData | null> => {
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(queryCompanyAspectStatistics({ companyName }));
+  }, [dispatch, companyName]);
+
+  return useSelector(companyAspectStatisticsBoxSelectorByName(companyName));
+};
 
 // 指定面向中有分數的那些
 export const scoredAspects = (
