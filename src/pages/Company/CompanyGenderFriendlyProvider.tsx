@@ -14,11 +14,11 @@ import GenderFriendly from 'components/CompanyAndJobTitle/GenderFriendly';
 import useFemaleManagerStatisticsItem from 'components/CompanyAndJobTitle/GenderFriendly/useFemaleManagerStatisticsItem';
 import PageBoxesRenderer from 'components/CompanyAndJobTitle/PageBoxesRenderer';
 import { toGenderFriendlyData } from 'components/CompanyAndJobTitle/policyReviewStatistics';
-import useCompanyAspectStatisticsBox from 'components/CompanyAndJobTitle/useCompanyAspectStatisticsBox';
-import useCompanyEsgSalaryDataBox from 'components/CompanyAndJobTitle/useCompanyEsgSalaryDataBox';
 import { Aspect, PageType, TabType } from 'constants/companyJobTitle';
 import { ServerSideRender } from 'types/serverSideRender';
 
+import useCompanyAspectStatisticsBox from './useCompanyAspectStatisticsBox';
+import useCompanyEsgSalaryDataBox from './useCompanyEsgSalaryDataBox';
 import useCompanyNameParam, {
   companyNameSelector,
 } from './useCompanyNameParam';
