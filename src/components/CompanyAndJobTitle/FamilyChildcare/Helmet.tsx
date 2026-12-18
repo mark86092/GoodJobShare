@@ -6,7 +6,7 @@ import { Policy } from 'constants/policy';
 import { formatCanonicalPath } from 'utils/helmetHelper';
 
 import { formatPolicySummaryItem } from '../policyHelmetHelper';
-import { FamilyChildcareData } from './FamilyChildcareSection';
+import { FamilyChildcareData } from './FamilyChildcare';
 
 type FamilyChildcareHelmetProps = {
   companyName: string;

@@ -5,7 +5,7 @@ import {
 import { YesNoOrUnknownCount } from 'apis/salaryWorkTime';
 import { Policy, RemoteWorkPolicy } from 'constants/policy';
 
-import { FamilyChildcareData } from './FamilyChildcare/FamilyChildcareSection';
+import { FamilyChildcareData } from './FamilyChildcare/FamilyChildcare';
 import { GenderFriendlyData } from './GenderFriendly/GenderFriendly';
 import { LeaveSection, PolicyDistribution } from './policyTypes';
 
