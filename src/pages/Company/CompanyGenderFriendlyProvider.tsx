@@ -8,6 +8,7 @@ import {
   queryRatingStatistics,
 } from 'actions/company';
 import { paramsSelector } from 'common/routing/selectors';
+import { scoredAspects } from 'components/CompanyAndJobTitle/AspectScoreCard';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import GenderFriendly from 'components/CompanyAndJobTitle/GenderFriendly';
 import useFemaleManagerStatisticsItem from 'components/CompanyAndJobTitle/GenderFriendly/useFemaleManagerStatisticsItem';
@@ -15,7 +16,7 @@ import PageBoxesRenderer from 'components/CompanyAndJobTitle/PageBoxesRenderer';
 import { toGenderFriendlyData } from 'components/CompanyAndJobTitle/policyReviewStatistics';
 import useCompanyAspectStatisticsBox from 'components/CompanyAndJobTitle/useCompanyAspectStatisticsBox';
 import useCompanyEsgSalaryDataBox from 'components/CompanyAndJobTitle/useCompanyEsgSalaryDataBox';
-import { PageType, TabType } from 'constants/companyJobTitle';
+import { Aspect, PageType, TabType } from 'constants/companyJobTitle';
 import { ServerSideRender } from 'types/serverSideRender';
 
 import useCompanyNameParam, {
@@ -55,10 +56,16 @@ const CompanyGenderFriendlyProvider: React.FC &
         // GenderFriendly 判斷「無資料」也看性別友善度評分與女性主管比例，
         // 一起等，載入中才不會被當成無資料
         boxes={[statisticsBox, aspectStatisticsBox, esgSalaryDataBox]}
-        render={([{ policyReviewStatistics }]): React.ReactNode => (
+        render={([
+          { policyReviewStatistics },
+          aspectStatistics,
+        ]): React.ReactNode => (
           <GenderFriendly
             data={toGenderFriendlyData(policyReviewStatistics)}
             femaleManagerStatisticsItem={femaleManagerStatisticsItem}
+            hasAspectScores={
+              scoredAspects(aspectStatistics, [Aspect.GENDER]).length > 0
+            }
           />
         )}
       />

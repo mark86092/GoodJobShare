@@ -7,7 +7,10 @@ import {
   aspectTranslation,
   generateAspectURL,
 } from 'constants/companyJobTitle';
-import { AspectRatingStatistics } from 'reducers/companyIndex';
+import {
+  AspectRatingStatistics,
+  AspectStatisticsData,
+} from 'reducers/companyIndex';
 import {
   companyAspectRatingStatisticsBoxSelector,
   companyAspectStatisticsBoxSelectorByName,
@@ -17,7 +20,16 @@ import FetchBox, { getFetched, isFetched } from 'utils/fetchBox';
 import { useCompanyName } from './PageContextProvider';
 import ScoreCard from './ScoreCard';
 
-// 指定面向中有分數的那些；還沒有結果時保留 box 狀態，呼叫端才分得出載入中與沒資料
+// 指定面向中有分數的那些
+export const scoredAspects = (
+  data: AspectStatisticsData | null,
+  aspects: Aspect[],
+): AspectRatingStatistics[] =>
+  (data ? data.companyAspectRatingStatistics : []).filter(
+    stat => aspects.includes(stat.aspect) && stat.ratingCount > 0,
+  );
+
+// 還沒有結果時保留 box 狀態，呼叫端才分得出載入中與沒資料
 export const useAspectsBox = (
   companyName: string,
   aspects: Aspect[],
@@ -26,10 +38,7 @@ export const useAspectsBox = (
     companyAspectStatisticsBoxSelectorByName(companyName),
   );
   if (!isFetched(box)) return { status: box.status, error: box.error };
-  const stats = box.data ? box.data.companyAspectRatingStatistics : [];
-  return getFetched(
-    stats.filter(stat => aspects.includes(stat.aspect) && stat.ratingCount > 0),
-  );
+  return getFetched(scoredAspects(box.data, aspects));
 };
 
 // 面向評分只存在於公司，因此本元件只在公司頁有意義：
