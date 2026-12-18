@@ -4,11 +4,12 @@ import { ESGSalaryData } from 'apis/queryCompanyEsgSalaryData';
 import { Heading, Section } from 'common/base';
 import NotFoundStatus from 'common/routing/NotFound';
 import { Aspect } from 'constants/companyJobTitle';
+import { isFetched } from 'utils/fetchBox';
 
 import menstrualLeaveIcon from '../menstrualLeaveIcon.svg';
 import { isLeaveSectionEmpty, LeaveSection } from '../policyTypes';
 import styles from './GenderFriendly.module.css';
-import AspectScoreCard, { useAspectsData } from '../AspectScoreCard';
+import AspectScoreCard, { useAspectsBox } from '../AspectScoreCard';
 import {
   MENSTRUAL_LEAVE_AVAILABILITY_BULLET_BY_LABEL,
   MENSTRUAL_LEAVE_COMPLIANCE_BULLET_BY_LABEL,
@@ -40,10 +41,16 @@ const GenderFriendly: React.FC<GenderFriendlyProps> = ({
 }) => {
   const { tabType } = usePageContext();
   const companyName = useCompanyName();
-  const hasAspectScores = useAspectsData(companyName, SCORE_ASPECTS).length > 0;
+  const aspectsBox = useAspectsBox(companyName, SCORE_ASPECTS);
+  const hasAspectScores = isFetched(aspectsBox) && aspectsBox.data.length > 0;
   const hasScoreRow = hasAspectScores || femaleManagerStatisticsItem !== null;
 
-  if (!hasScoreRow && isLeaveSectionEmpty(data.menstrualLeave)) {
+  // 評分還沒有結果時不能斷定沒資料
+  if (
+    isFetched(aspectsBox) &&
+    !hasScoreRow &&
+    isLeaveSectionEmpty(data.menstrualLeave)
+  ) {
     return (
       <NotFoundStatus>
         <EmptyView pageName={companyName} tabType={tabType} />

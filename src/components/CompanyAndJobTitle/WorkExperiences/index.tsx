@@ -5,28 +5,28 @@ import { useCreatePageLinkTo } from 'common/Pagination/Pagination';
 import { Aspects, PageType } from 'constants/companyJobTitle';
 import { CompanyWorkExperienceResult } from 'reducers/companyIndex';
 import { JobTitleWorkExperienceResult } from 'reducers/jobTitleIndex';
-import FetchBox from 'utils/fetchBox';
+import FetchBox, { isFetched } from 'utils/fetchBox';
 
 import PageBoxRenderer from '../PageBoxRenderer';
 import { useCompanyName, usePageContext } from '../PageContextProvider';
 import Helmet from './Helmet';
 import WorkExperiencesSection from './WorkExperiencesSection';
-import AspectScoreCard, { useAspectsData } from '../AspectScoreCard';
+import AspectScoreCard, { useAspectsBox } from '../AspectScoreCard';
 import SearchBar from '../SearchBar';
 import Sorter from '../Sorter';
 import styles from '../styles.module.css';
 
-// 面向評分只有公司才有，抽成獨立元件讓 useAspectsData 與 useCompanyName
+// 面向評分只有公司才有，抽成獨立元件讓 useAspectsBox 與 useCompanyName
 // 只在公司頁執行
 const AspectScoreCards: React.FC = () => {
   const companyName = useCompanyName();
-  const aspectModels = useAspectsData(companyName, Aspects);
-  if (aspectModels.length === 0) return null;
+  const aspectsBox = useAspectsBox(companyName, Aspects);
+  if (!isFetched(aspectsBox) || aspectsBox.data.length === 0) return null;
 
   return (
     <Wrapper size="l">
       <div className={styles.scoreCards}>
-        {aspectModels.map(aspectModel => (
+        {aspectsBox.data.map(aspectModel => (
           <AspectScoreCard
             key={aspectModel.aspect}
             aspect={aspectModel.aspect}

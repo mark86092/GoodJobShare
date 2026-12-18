@@ -12,28 +12,23 @@ import {
   companyAspectRatingStatisticsBoxSelector,
   companyAspectStatisticsBoxSelectorByName,
 } from 'selectors/companyAndJobTitle';
-import { isFetched } from 'utils/fetchBox';
+import FetchBox, { getFetched, isFetched } from 'utils/fetchBox';
 
 import { useCompanyName } from './PageContextProvider';
 import ScoreCard from './ScoreCard';
 
-const useAllAspectRatingStatistics = (
+// 指定面向中有分數的那些；還沒有結果時保留 box 狀態，呼叫端才分得出載入中與沒資料
+export const useAspectsBox = (
   companyName: string,
-): AspectRatingStatistics[] => {
+  aspects: Aspect[],
+): FetchBox<AspectRatingStatistics[]> => {
   const box = useSelector(
     companyAspectStatisticsBoxSelectorByName(companyName),
   );
-  if (!isFetched(box) || !box.data) return [];
-  return box.data.companyAspectRatingStatistics;
-};
-
-export const useAspectsData = (
-  companyName: string,
-  aspects: Aspect[],
-): AspectRatingStatistics[] => {
-  const stats = useAllAspectRatingStatistics(companyName);
-  return stats.filter(
-    stat => aspects.includes(stat.aspect) && stat.ratingCount > 0,
+  if (!isFetched(box)) return { status: box.status, error: box.error };
+  const stats = box.data ? box.data.companyAspectRatingStatistics : [];
+  return getFetched(
+    stats.filter(stat => aspects.includes(stat.aspect) && stat.ratingCount > 0),
   );
 };
 
