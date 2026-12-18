@@ -11,8 +11,10 @@ import { paramsSelector } from 'common/routing/selectors';
 import CompanyAndJobTitleWrapper from 'components/CompanyAndJobTitle/CompanyAndJobTitleWrapper';
 import GenderFriendly from 'components/CompanyAndJobTitle/GenderFriendly';
 import useFemaleManagerStatisticsItem from 'components/CompanyAndJobTitle/GenderFriendly/useFemaleManagerStatisticsItem';
-import PageBoxRenderer from 'components/CompanyAndJobTitle/PageBoxRenderer';
+import PageBoxesRenderer from 'components/CompanyAndJobTitle/PageBoxesRenderer';
 import { toGenderFriendlyData } from 'components/CompanyAndJobTitle/policyReviewStatistics';
+import useCompanyAspectStatisticsBox from 'components/CompanyAndJobTitle/useCompanyAspectStatisticsBox';
+import useCompanyEsgSalaryDataBox from 'components/CompanyAndJobTitle/useCompanyEsgSalaryDataBox';
 import { PageType, TabType } from 'constants/companyJobTitle';
 import { ServerSideRender } from 'types/serverSideRender';
 
@@ -29,14 +31,6 @@ const CompanyGenderFriendlyProvider: React.FC &
   const companyName = useCompanyNameParam();
 
   useEffect(() => {
-    dispatch(queryCompanyWorkExperiencesAspectStatistics({ companyName }));
-  }, [dispatch, companyName]);
-
-  useEffect(() => {
-    dispatch(queryCompanyEsgSalaryData({ companyName }));
-  }, [dispatch, companyName]);
-
-  useEffect(() => {
     dispatch(queryRatingStatistics(companyName));
   }, [dispatch, companyName]);
 
@@ -45,6 +39,8 @@ const CompanyGenderFriendlyProvider: React.FC &
   );
 
   const statisticsBox = useCompanyPolicyReviewStatisticsBox(companyName);
+  const aspectStatisticsBox = useCompanyAspectStatisticsBox(companyName);
+  const esgSalaryDataBox = useCompanyEsgSalaryDataBox(companyName);
 
   return (
     <CompanyAndJobTitleWrapper
@@ -52,12 +48,14 @@ const CompanyGenderFriendlyProvider: React.FC &
       pageName={companyName}
       tabType={TabType.GENDER_FRIENDLY}
     >
-      <PageBoxRenderer
+      <PageBoxesRenderer
         pageType={PageType.COMPANY}
         pageName={companyName}
         tabType={TabType.GENDER_FRIENDLY}
-        box={statisticsBox}
-        render={({ policyReviewStatistics }): React.ReactNode => (
+        // GenderFriendly 判斷「無資料」也看性別友善度評分與女性主管比例，
+        // 一起等，載入中才不會被當成無資料
+        boxes={[statisticsBox, aspectStatisticsBox, esgSalaryDataBox]}
+        render={([{ policyReviewStatistics }]): React.ReactNode => (
           <GenderFriendly
             data={toGenderFriendlyData(policyReviewStatistics)}
             femaleManagerStatisticsItem={femaleManagerStatisticsItem}
