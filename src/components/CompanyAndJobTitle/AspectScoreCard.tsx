@@ -21,15 +21,18 @@ import FetchBox, { getFetched, isFetched } from 'utils/fetchBox';
 import { useCompanyName } from './PageContextProvider';
 import ScoreCard from './ScoreCard';
 
-export const useCompanyAspectStatisticsBox = (
-  companyName: string,
-): FetchBox<AspectStatisticsData | null> => {
+const useQueryCompanyAspectStatistics = (companyName: string): void => {
   const dispatch = useDispatch();
 
   useEffect(() => {
     dispatch(queryCompanyAspectStatistics({ companyName }));
   }, [dispatch, companyName]);
+};
 
+export const useCompanyAspectStatisticsBox = (
+  companyName: string,
+): FetchBox<AspectStatisticsData | null> => {
+  useQueryCompanyAspectStatistics(companyName);
   return useSelector(companyAspectStatisticsBoxSelectorByName(companyName));
 };
 
@@ -47,13 +50,12 @@ export const useAspectsBox = (
   companyName: string,
   aspects: Aspect[],
 ): FetchBox<AspectRatingStatistics[]> => {
-  const box = useSelector(
-    companyAspectStatisticsBoxSelectorByName(companyName),
-  );
+  const box = useCompanyAspectStatisticsBox(companyName);
   if (!isFetched(box)) return { status: box.status, error: box.error };
   return getFetched(scoredAspects(box.data, aspects));
 };
 
+// 只讀不抓，給 Helmet 用：爬蟲看到的內容取決於 SSR 的 fetchData
 export const useAspectRatingStatisticsBox = (
   companyName: string,
   aspect: Aspect,
@@ -77,6 +79,7 @@ const AspectScoreCard: React.FC<AspectScoreCardProps> = ({
   const companyName = useCompanyName();
   const path = generateAspectURL({ pageName: companyName, aspect });
 
+  useQueryCompanyAspectStatistics(companyName);
   const box = useAspectRatingStatisticsBox(companyName, aspect);
   if (!isFetched(box)) return null;
   const { data } = box;
