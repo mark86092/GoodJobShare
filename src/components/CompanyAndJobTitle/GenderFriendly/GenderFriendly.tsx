@@ -11,13 +11,13 @@ import GenderFriendlySection, {
 import GenderFriendlyHelmet from './Helmet';
 
 type Props = {
-  data: GenderFriendlyData;
+  policyStatistics: GenderFriendlyData;
   femaleManagerStatisticsItem: FemaleManagerItem | null;
   hasAspectScores: boolean;
 };
 
 const GenderFriendly: React.FC<Props> = ({
-  data,
+  policyStatistics,
   femaleManagerStatisticsItem,
   hasAspectScores,
 }) => {
@@ -27,11 +27,11 @@ const GenderFriendly: React.FC<Props> = ({
     <Wrapper size="l">
       <GenderFriendlyHelmet
         companyName={pageName}
-        data={data}
+        data={policyStatistics}
         femaleManagerStatisticsItem={femaleManagerStatisticsItem}
       />
       <GenderFriendlySection
-        data={data}
+        policyStatistics={policyStatistics}
         femaleManagerStatisticsItem={femaleManagerStatisticsItem}
         hasAspectScores={hasAspectScores}
         menstrualLeaveLinkTo={`${tabBase}/menstrual-leave`}

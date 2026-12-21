@@ -37,7 +37,7 @@ export type FamilyChildcareData = {
 };
 
 type Props = {
-  data: FamilyChildcareData;
+  policyStatistics: FamilyChildcareData;
   parentalLeaveLinkTo?: string;
   familyCareLeaveLinkTo?: string;
   flexibleHoursLinkTo?: string;
@@ -47,7 +47,7 @@ type Props = {
 const SCORE_ASPECTS = [Aspect.WORK_LIFE_BALANCE, Aspect.GENDER];
 
 const FamilyChildcareSection: React.FC<Props> = ({
-  data,
+  policyStatistics,
   parentalLeaveLinkTo,
   familyCareLeaveLinkTo,
   flexibleHoursLinkTo,
@@ -60,14 +60,14 @@ const FamilyChildcareSection: React.FC<Props> = ({
 
   // 彈性上下班沒有法規符合度，只有一張分佈圖，仍湊成 LeaveSection 以共用空值判斷
   const flexibleHours: LeaveSection = {
-    dataCount: data.flexibleHours.dataCount,
-    availability: data.flexibleHours,
+    dataCount: policyStatistics.flexibleHours.dataCount,
+    availability: policyStatistics.flexibleHours,
   };
   const leaveSections = [
-    data.parentalLeave,
-    data.familyCareLeave,
+    policyStatistics.parentalLeave,
+    policyStatistics.familyCareLeave,
     flexibleHours,
-    data.remoteWork,
+    policyStatistics.remoteWork,
   ];
 
   // 評分還沒有結果時不能斷定沒資料
@@ -101,7 +101,7 @@ const FamilyChildcareSection: React.FC<Props> = ({
         availabilityBulletByLabel={PARENTAL_LEAVE_AVAILABILITY_BULLET_BY_LABEL}
         complianceTitle="育嬰假法規符合度"
         complianceBulletByLabel={PARENTAL_LEAVE_COMPLIANCE_BULLET_BY_LABEL}
-        section={data.parentalLeave}
+        section={policyStatistics.parentalLeave}
         linkTo={parentalLeaveLinkTo}
       />
       <PolicySection
@@ -114,7 +114,7 @@ const FamilyChildcareSection: React.FC<Props> = ({
         }
         complianceTitle="家庭照顧假法規符合度"
         complianceBulletByLabel={FAMILY_CARE_LEAVE_COMPLIANCE_BULLET_BY_LABEL}
-        section={data.familyCareLeave}
+        section={policyStatistics.familyCareLeave}
         linkTo={familyCareLeaveLinkTo}
       />
       <PolicySection
@@ -134,7 +134,7 @@ const FamilyChildcareSection: React.FC<Props> = ({
         availabilityBulletByLabel={REMOTE_WORK_AVAILABILITY_BULLET_BY_LABEL}
         complianceTitle="遠端工作每週天數？"
         complianceBulletByLabel={REMOTE_WORK_FREQUENCY_BULLET_BY_LABEL}
-        section={data.remoteWork}
+        section={policyStatistics.remoteWork}
         linkTo={remoteWorkLinkTo}
       />
     </Section>

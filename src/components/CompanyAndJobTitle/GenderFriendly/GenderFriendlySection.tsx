@@ -25,15 +25,15 @@ export type GenderFriendlyData = {
 
 export type FemaleManagerItem = ESGSalaryData['femaleManagerStatistics'][number];
 
-type Props = {
-  data: GenderFriendlyData;
+type GenderFriendlySectionProps = {
+  policyStatistics: GenderFriendlyData;
   femaleManagerStatisticsItem: FemaleManagerItem | null;
   hasAspectScores: boolean;
   menstrualLeaveLinkTo?: string;
 };
 
-const GenderFriendlySection: React.FC<Props> = ({
-  data,
+const GenderFriendlySection: React.FC<GenderFriendlySectionProps> = ({
+  policyStatistics,
   femaleManagerStatisticsItem,
   hasAspectScores,
   menstrualLeaveLinkTo,
@@ -42,7 +42,7 @@ const GenderFriendlySection: React.FC<Props> = ({
   const companyName = useCompanyName();
   const hasScoreRow = hasAspectScores || femaleManagerStatisticsItem !== null;
 
-  if (!hasScoreRow && isLeaveSectionEmpty(data.menstrualLeave)) {
+  if (!hasScoreRow && isLeaveSectionEmpty(policyStatistics.menstrualLeave)) {
     return (
       <NotFoundStatus>
         <EmptyView pageName={companyName} tabType={tabType} />
@@ -79,7 +79,7 @@ const GenderFriendlySection: React.FC<Props> = ({
         availabilityBulletByLabel={MENSTRUAL_LEAVE_AVAILABILITY_BULLET_BY_LABEL}
         complianceTitle="生理假法規符合度"
         complianceBulletByLabel={MENSTRUAL_LEAVE_COMPLIANCE_BULLET_BY_LABEL}
-        section={data.menstrualLeave}
+        section={policyStatistics.menstrualLeave}
         linkTo={menstrualLeaveLinkTo}
       />
     </Section>

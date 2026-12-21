@@ -63,7 +63,7 @@ const CompanyGenderFriendlyProvider: React.FC &
           aspectStatistics,
         ]): React.ReactNode => (
           <GenderFriendly
-            data={toGenderFriendlyData(policyReviewStatistics)}
+            policyStatistics={toGenderFriendlyData(policyReviewStatistics)}
             femaleManagerStatisticsItem={femaleManagerStatisticsItem}
             hasAspectScores={
               scoredAspects(aspectStatistics, [Aspect.GENDER]).length > 0
