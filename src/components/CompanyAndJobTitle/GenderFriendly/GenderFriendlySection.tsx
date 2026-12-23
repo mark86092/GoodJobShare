@@ -5,17 +5,17 @@ import { Heading, Section } from 'common/base';
 import NotFoundStatus from 'common/routing/NotFound';
 import { Aspect } from 'constants/companyJobTitle';
 
-import menstrualLeaveIcon from '../menstrualLeaveIcon.svg';
-import { isLeaveSectionEmpty, LeaveSection } from '../policyTypes';
-import styles from './GenderFriendlySection.module.css';
-import AspectScoreCard, { useAspectsData } from '../AspectScoreCard';
+import AspectScoreCard from '../AspectScoreCard';
 import {
   MENSTRUAL_LEAVE_AVAILABILITY_BULLET_BY_LABEL,
   MENSTRUAL_LEAVE_COMPLIANCE_BULLET_BY_LABEL,
 } from '../constants';
 import EmptyView from '../EmptyView';
+import menstrualLeaveIcon from '../menstrualLeaveIcon.svg';
 import { useCompanyName, usePageContext } from '../PageContextProvider';
 import PolicySection from '../PolicySection';
+import { isLeaveSectionEmpty, LeaveSection } from '../policyTypes';
+import styles from './GenderFriendlySection.module.css';
 import { EsgItemBlock } from '../SalaryWorkTime/EsgBlock/EsgBlock';
 import { EsgIndicator } from '../SalaryWorkTime/EsgBlock/esgIndicator';
 
@@ -28,19 +28,18 @@ export type FemaleManagerItem = ESGSalaryData['femaleManagerStatistics'][number]
 type GenderFriendlySectionProps = {
   policyStatistics: GenderFriendlyData;
   femaleManagerStatisticsItem: FemaleManagerItem | null;
+  hasAspectScores: boolean;
   menstrualLeaveLinkTo?: string;
 };
-
-const SCORE_ASPECTS = [Aspect.GENDER];
 
 const GenderFriendlySection: React.FC<GenderFriendlySectionProps> = ({
   policyStatistics,
   femaleManagerStatisticsItem,
+  hasAspectScores,
   menstrualLeaveLinkTo,
 }) => {
   const { tabType } = usePageContext();
   const companyName = useCompanyName();
-  const hasAspectScores = useAspectsData(companyName, SCORE_ASPECTS).length > 0;
   const hasScoreRow = hasAspectScores || femaleManagerStatisticsItem !== null;
 
   if (!hasScoreRow && isLeaveSectionEmpty(policyStatistics.menstrualLeave)) {

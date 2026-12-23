@@ -3,8 +3,9 @@ import React from 'react';
 import { Section } from 'common/base';
 import NotFoundStatus from 'common/routing/NotFound';
 import { Aspect } from 'constants/companyJobTitle';
+import { isFetched } from 'utils/fetchBox';
 
-import AspectScoreCard, { useAspectsData } from '../AspectScoreCard';
+import AspectScoreCard, { useAspectsBox } from '../AspectScoreCard';
 import {
   FAMILY_CARE_LEAVE_AVAILABILITY_BULLET_BY_LABEL,
   FAMILY_CARE_LEAVE_COMPLIANCE_BULLET_BY_LABEL,
@@ -54,7 +55,8 @@ const FamilyChildcareSection: React.FC<Props> = ({
 }) => {
   const { tabType } = usePageContext();
   const companyName = useCompanyName();
-  const hasAspectScores = useAspectsData(companyName, SCORE_ASPECTS).length > 0;
+  const aspectsBox = useAspectsBox(companyName, SCORE_ASPECTS);
+  const hasAspectScores = isFetched(aspectsBox) && aspectsBox.data.length > 0;
 
   // 彈性上下班沒有法規符合度，只有一張分佈圖，仍湊成 LeaveSection 以共用空值判斷
   const flexibleHours: LeaveSection = {
@@ -68,7 +70,12 @@ const FamilyChildcareSection: React.FC<Props> = ({
     policyStatistics.remoteWork,
   ];
 
-  if (!hasAspectScores && leaveSections.every(isLeaveSectionEmpty)) {
+  // 評分還沒有結果時不能斷定沒資料
+  if (
+    isFetched(aspectsBox) &&
+    !hasAspectScores &&
+    leaveSections.every(isLeaveSectionEmpty)
+  ) {
     return (
       <NotFoundStatus>
         <EmptyView pageName={companyName} tabType={tabType} />
