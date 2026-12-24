@@ -44,9 +44,6 @@ export const generateShareInterviewTypeForm = generateShareTypeForm(
 export const generateShareTimeSalaryTypeForm = generateShareTypeForm(
   STATE_SHARE.SALARY_WORK_TIME,
 );
-export const generateShareTimeSalaryTypeFormHideProgressBar = generateShareTypeForm(
-  STATE_SHARE.SALARY_WORK_TIME_NO_PROGRESS_BAR,
-);
 export const generateShareWork = generateShareTypeForm(
   STATE_SHARE.WORK_EXPERIENCE,
 );

@@ -7,5 +7,3 @@ export const debounce = (func, delay) => {
     return inDebounce;
   };
 };
-
-export const foo = 1;

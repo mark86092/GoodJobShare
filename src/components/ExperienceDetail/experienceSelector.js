@@ -19,10 +19,6 @@ export const originalCompanyNameSelector = R.compose(
   formatCompany,
   R.pathOr(null, ['originalCompanyName']),
 );
-export const companyNameSelector = R.compose(
-  formatCompany,
-  R.pathOr(null, ['company', 'name']),
-);
 export const jobTitleSelector = R.pathOr(null, ['job_title', 'name']);
 export const typeSelector = experience =>
   R.propOr(null, experience.type, typeMapping);
