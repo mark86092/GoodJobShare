@@ -88,7 +88,7 @@ export const SENSITIVE_QUESTIONS_OPTIONS = [
   '其他',
 ];
 
-export const GENDER_TRANSLATION = {
+export const GENDER_TRANSLATION: Record<string, string> = {
   male: '男',
   female: '女',
   other: '其他',
