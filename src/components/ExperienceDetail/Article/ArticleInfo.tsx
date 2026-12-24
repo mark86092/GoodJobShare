@@ -1,11 +1,15 @@
 import faLock from '@fortawesome/fontawesome-free-solid/faLock';
 import FontAwesomeIcon from '@fortawesome/react-fontawesome';
-import PropTypes from 'prop-types';
 import React, { Fragment, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
 
 import { queryExperience } from 'actions/experience';
+import {
+  ExperienceType,
+  InterviewExperience,
+  WorkExperience,
+} from 'apis/experience';
 import ReportBadge from 'common/button/ReportBadge';
 import { formatSalary, formatSalaryRange } from 'common/formatter';
 import ExternalLinkIcon from 'common/icons/ExternalLink';
@@ -17,7 +21,25 @@ import RatingInfo from './RatingInfo';
 import ReportZone from '../ReportZone';
 import { REPORT_TYPE } from '../ReportZone/ReportForm/constants';
 
-const formatExperienceInYear = year => {
+type ArticleInfoProps = {
+  experience: WorkExperience | InterviewExperience;
+  hideContent: boolean;
+  originalLink?: string;
+};
+
+type InterviewInfoBlocksProps = {
+  experience: InterviewExperience;
+  hideContent: boolean;
+};
+
+type WorkInfoBlocksProps = {
+  experience: WorkExperience;
+  hideContent: boolean;
+};
+
+type InfoCornerProps = Pick<ArticleInfoProps, 'experience' | 'originalLink'>;
+
+const formatExperienceInYear = (year: number | null): string | null => {
   if (Number.isInteger(year)) {
     if (year === 0) {
       return '不到 1 年';
@@ -29,18 +51,23 @@ const formatExperienceInYear = year => {
   }
 };
 
-const getInterviewResultStyle = interviewResult => {
+const getInterviewResultStyle = (
+  interviewResult: string,
+): string | undefined => {
   switch (interviewResult) {
     case '錄取':
       return styles.passed;
     case '未錄取':
       return styles.failed;
     default:
-      return null;
+      return undefined;
   }
 };
 
-const InterviewInfoBlocks = ({ experience, hideContent }) => {
+const InterviewInfoBlocks: React.FC<InterviewInfoBlocksProps> = ({
+  experience,
+  hideContent,
+}) => {
   return (
     <Fragment>
       <InfoBlocks>
@@ -89,39 +116,10 @@ const InterviewInfoBlocks = ({ experience, hideContent }) => {
   );
 };
 
-InterviewInfoBlocks.propTypes = {
-  experience: PropTypes.shape({
-    averageSectionRating: PropTypes.number,
-    company: PropTypes.shape({
-      name: PropTypes.string,
-    }),
-    created_at: PropTypes.string,
-    education: PropTypes.string,
-    experience_in_year: PropTypes.number,
-    id: PropTypes.string.isRequired,
-    interview_result: PropTypes.string,
-    interview_sensitive_questions: PropTypes.arrayOf(PropTypes.string),
-    interview_time: PropTypes.shape({
-      month: PropTypes.number,
-      year: PropTypes.number,
-    }),
-    job_title: PropTypes.shape({
-      name: PropTypes.string,
-    }),
-    originalCompanyName: PropTypes.string.isRequired,
-    overall_rating: PropTypes.number,
-    region: PropTypes.string,
-    reportCount: PropTypes.number.isRequired,
-    reports: PropTypes.arrayOf(PropTypes.object),
-    salary: PropTypes.shape({
-      amount: PropTypes.number,
-      type: PropTypes.string,
-    }),
-  }).isRequired,
-  hideContent: PropTypes.bool.isRequired,
-};
-
-const WorkInfoBlocks = ({ experience, hideContent }) => {
+const WorkInfoBlocks: React.FC<WorkInfoBlocksProps> = ({
+  experience,
+  hideContent,
+}) => {
   return (
     <Fragment>
       <InfoBlocks>
@@ -159,44 +157,17 @@ const WorkInfoBlocks = ({ experience, hideContent }) => {
       <InfoBlocks>
         <InfoBlock label="廠區/門市/分公司/團隊">{experience.sector}</InfoBlock>
         <InfoBlock label="性別">
-          {GENDER_TRANSLATION[experience.gender]}
+          {experience.gender && GENDER_TRANSLATION[experience.gender]}
         </InfoBlock>
       </InfoBlocks>
     </Fragment>
   );
 };
 
-WorkInfoBlocks.propTypes = {
-  experience: PropTypes.shape({
-    averageSectionRating: PropTypes.number,
-    company: PropTypes.shape({
-      name: PropTypes.string,
-    }),
-    created_at: PropTypes.string,
-    education: PropTypes.string,
-    experience_in_year: PropTypes.number,
-    gender: PropTypes.string,
-    id: PropTypes.string.isRequired,
-    jobLevel: PropTypes.string,
-    job_title: PropTypes.shape({
-      name: PropTypes.string,
-    }),
-    originalCompanyName: PropTypes.string.isRequired,
-    recommend_to_others: PropTypes.string,
-    region: PropTypes.string,
-    reportCount: PropTypes.number.isRequired,
-    reports: PropTypes.arrayOf(PropTypes.object),
-    salary: PropTypes.shape({
-      amount: PropTypes.number,
-      type: PropTypes.string,
-    }),
-    sector: PropTypes.string,
-    week_work_time: PropTypes.number,
-  }).isRequired,
-  hideContent: PropTypes.bool.isRequired,
-};
-
-const InfoCorner = ({ experience, originalLink }) => {
+const InfoCorner: React.FC<InfoCornerProps> = ({
+  experience,
+  originalLink,
+}) => {
   const dispatch = useDispatch();
   const onCloseReport = useCallback(() => {
     dispatch(queryExperience(experience.id));
@@ -229,39 +200,25 @@ const InfoCorner = ({ experience, originalLink }) => {
   );
 };
 
-InfoCorner.propTypes = {
-  experience: PropTypes.shape({
-    id: PropTypes.string.isRequired,
-    reportCount: PropTypes.number.isRequired,
-    reports: PropTypes.arrayOf(PropTypes.object).isRequired,
-  }).isRequired,
-  originalLink: PropTypes.string,
-};
-
-const Aside = ({ experience, hideContent, originalLink }) => {
-  const { type } = experience;
+const Aside: React.FC<ArticleInfoProps> = ({
+  experience,
+  hideContent,
+  originalLink,
+}) => {
   return (
     <div className={styles.info}>
       <InfoCorner experience={experience} originalLink={originalLink} />
-      {type === 'interview' && (
+      {experience.type === ExperienceType.INTERVIEW && (
         <InterviewInfoBlocks
           experience={experience}
           hideContent={hideContent}
         />
       )}
-      {type === 'work' && (
+      {experience.type === ExperienceType.WORK && (
         <WorkInfoBlocks experience={experience} hideContent={hideContent} />
       )}
     </div>
   );
-};
-
-Aside.propTypes = {
-  experience: PropTypes.shape({
-    type: PropTypes.string.isRequired,
-  }).isRequired,
-  hideContent: PropTypes.bool.isRequired,
-  originalLink: PropTypes.string,
 };
 
 export default Aside;
