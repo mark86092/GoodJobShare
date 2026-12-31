@@ -5,13 +5,11 @@ import {
   curry,
   equals,
   filter,
-  gt,
   gte,
   ifElse,
   isEmpty,
   join,
   length,
-  lt,
   lte,
   map,
   not,
@@ -59,9 +57,7 @@ export const isNumber = ifElse(
   ),
 );
 
-export const greaterThan = lt;
 export const greaterThanOrEqualTo = lte;
-export const lessThan = gt;
 export const lessThanOrEqualTo = gte;
 
 export const compact = filter(Boolean);

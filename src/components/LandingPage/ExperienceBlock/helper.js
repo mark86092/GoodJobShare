@@ -1,4 +1,3 @@
-import { formatSalaryAmount, formatSalaryType } from 'common/formatter';
 import { formatYearMonth } from 'utils/dateUtil';
 
 export const formatType = type => {
@@ -16,13 +15,3 @@ export const formatType = type => {
 
 export const formatCreatedAt = createdAt =>
   formatYearMonth(new Date(createdAt));
-
-export const formatSalary = salary => {
-  if (!salary) {
-    return '-';
-  }
-
-  const { amount, type } = salary;
-
-  return `${formatSalaryAmount(amount)} / ${formatSalaryType(type)}`;
-};
